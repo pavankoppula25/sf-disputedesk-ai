@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Provisional_Credit_By__c</fullName>
+    <description>Reg E: decide the dispute or provisionally credit the customer by this date.</description>
+    <externalId>false</externalId>
+    <label>Provisional Credit By</label>
+    <required>false</required>
+    <type>Date</type>
+</CustomField>

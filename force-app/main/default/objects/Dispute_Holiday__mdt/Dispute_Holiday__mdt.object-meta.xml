@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Days the bank is closed. They are skipped when counting business days for Regulation E deadlines.</description>
+    <label>Dispute Holiday</label>
+    <pluralLabel>Dispute Holidays</pluralLabel>
+    <visibility>Public</visibility>
+</CustomObject>

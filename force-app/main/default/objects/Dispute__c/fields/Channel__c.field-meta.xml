@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Channel__c</fullName>
+    <description>Where the dispute was reported.</description>
+    <label>Channel</label>
+    <required>false</required>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value><fullName>Agentforce</fullName><default>false</default><label>Agentforce</label></value>
+            <value><fullName>Phone</fullName><default>false</default><label>Phone</label></value>
+            <value><fullName>Branch</fullName><default>false</default><label>Branch</label></value>
+            <value><fullName>Web</fullName><default>false</default><label>Web</label></value>
+            <value><fullName>Email</fullName><default>false</default><label>Email</label></value>
+            <value><fullName>Mail</fullName><default>false</default><label>Mail</label></value>
+        </valueSetDefinition>
+    </valueSet>
+    <type>Picklist</type>
+</CustomField>

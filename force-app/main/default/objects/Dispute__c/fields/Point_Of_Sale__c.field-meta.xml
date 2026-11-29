@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Point_Of_Sale__c</fullName>
+    <defaultValue>true</defaultValue>
+    <description>Debit card purchase at a merchant (in store or online). Extends the Reg E investigation period to 90 days.</description>
+    <label>Point of Sale</label>
+    <type>Checkbox</type>
+</CustomField>

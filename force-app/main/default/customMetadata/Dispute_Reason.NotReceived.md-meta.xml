@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Goods or services not received</label>
+    <protected>false</protected>
+    <values>
+        <field>Code__c</field>
+        <value xsi:type="xsd:string">NOT_RECEIVED</value>
+    </values>
+    <values>
+        <field>Pattern__c</field>
+        <value xsi:type="xsd:string">\b(never (arrived|came|showed up|delivered|received|got)|(did ?n[o']?t|have ?n[o']?t|has ?n[o']?t|was ?n[o']?t) (arrive|come|receive|get|been delivered|shipped|delivered))\b</value>
+    </values>
+    <values>
+        <field>Pattern_2__c</field>
+        <value xsi:type="xsd:string">\b(not (received|delivered|shipped)|no (delivery|package|tracking)|still waiting|package (was )?(lost|missing))\b</value>
+    </values>
+    <values>
+        <field>Weight__c</field>
+        <value xsi:type="xsd:double">10</value>
+    </values>
+    <values>
+        <field>Required_Evidence__c</field>
+        <value xsi:type="xsd:string">Expected delivery or service date; Proof the customer contacted the merchant; Order confirmation or receipt</value>
+    </values>
+    <values>
+        <field>Network_Filing_Days__c</field>
+        <value xsi:type="xsd:double">120</value>
+    </values>
+    <values>
+        <field>Debit_Only__c</field>
+        <value xsi:type="xsd:boolean">false</value>
+    </values>
+    <values>
+        <field>Active__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Description__c</field>
+        <value xsi:type="xsd:string">The customer paid but never received what they bought.</value>
+    </values>
+</CustomMetadata>

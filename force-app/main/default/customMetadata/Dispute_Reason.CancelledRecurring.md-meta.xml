@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Cancelled recurring charge</label>
+    <protected>false</protected>
+    <values>
+        <field>Code__c</field>
+        <value xsi:type="xsd:string">CANCELLED_RECURRING</value>
+    </values>
+    <values>
+        <field>Pattern__c</field>
+        <value xsi:type="xsd:string">\b((cancel+ed|cancel+ation|unsubscribed|terminated)\b.{0,60}\b(subscription|membership|plan|recurring|renewal|trial|service)|free trial|auto.?renew\w*|still (being )?(charg|bill)\w*|keeps? (charging|billing))\b</value>
+    </values>
+    <values>
+        <field>Weight__c</field>
+        <value xsi:type="xsd:double">12</value>
+    </values>
+    <values>
+        <field>Required_Evidence__c</field>
+        <value xsi:type="xsd:string">Cancellation date; Cancellation confirmation or proof of the cancellation request; Merchant cancellation policy, if available</value>
+    </values>
+    <values>
+        <field>Network_Filing_Days__c</field>
+        <value xsi:type="xsd:double">120</value>
+    </values>
+    <values>
+        <field>Debit_Only__c</field>
+        <value xsi:type="xsd:boolean">false</value>
+    </values>
+    <values>
+        <field>Active__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Description__c</field>
+        <value xsi:type="xsd:string">A subscription, membership or trial kept charging after it was cancelled.</value>
+    </values>
+</CustomMetadata>

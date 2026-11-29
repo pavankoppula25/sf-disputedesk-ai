@@ -1,0 +1,27 @@
+<template>
+    <lightning-card title="DisputeDesk AI: Dispute Queue" icon-name="custom:custom41">
+        <lightning-button slot="actions" label="Refresh" icon-name="utility:refresh" onclick={load}></lightning-button>
+        <div class="slds-p-horizontal_small">
+            <div class="slds-grid slds-wrap slds-gutters_small">
+                <template for:each={tiles} for:item="t">
+                    <div key={t.view} class="slds-col slds-size_1-of-2 slds-medium-size_1-of-5">
+                        <button class={t.className} data-view={t.view} onclick={handleView}>
+                            <span class="tile-num">{t.count}</span>
+                            <span class="tile-label">{t.label}</span>
+                        </button>
+                    </div>
+                </template>
+            </div>
+            <p class="slds-text-color_weak slds-m-vertical_small">
+                Sorted by the next regulatory or network deadline. Business days skip weekends and the holidays in Dispute Holiday.
+            </p>
+            <template lwc:if={hasRows}>
+                <lightning-datatable key-field="id" data={rows} columns={columns} hide-checkbox-column
+                    default-sort-direction="asc"></lightning-datatable>
+            </template>
+            <template lwc:else>
+                <p class="slds-text-color_weak slds-p-vertical_medium">{emptyText}</p>
+            </template>
+        </div>
+    </lightning-card>
+</template>

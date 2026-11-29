@@ -1,0 +1,130 @@
+<template>
+    <lightning-card title="DisputeDesk AI" icon-name="custom:custom41">
+        <div slot="actions">
+            <lightning-button-group>
+                <lightning-button label="Copy notes" icon-name="utility:copy" onclick={handleCopy} disabled={noNotes}></lightning-button>
+                <lightning-button label="Re-analyze" icon-name="utility:refresh" onclick={handleReanalyze} disabled={busy}></lightning-button>
+            </lightning-button-group>
+        </div>
+        <template lwc:if={insight}>
+            <div class="slds-p-horizontal_small">
+                <div class="slds-grid slds-wrap slds-gutters_small">
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+                        <div class="slds-box box">
+                            <p class="slds-text-title_caps">Reason</p>
+                            <p class="big">{insight.reason}</p>
+                            <template lwc:if={hasConfidence}>
+                                <p class="slds-text-color_weak">Confidence {insight.confidence}%</p>
+                            </template>
+                        </div>
+                    </div>
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+                        <div class="slds-box box">
+                            <p class="slds-text-title_caps">Regulation</p>
+                            <p class="big">{insight.regulation}</p>
+                            <p class={noticeClass}>{noticeText}</p>
+                        </div>
+                    </div>
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+                        <div class="slds-box box">
+                            <p class="slds-text-title_caps">Investigation risk</p>
+                            <p class="big"><span class={riskClass}>{insight.riskLevel}</span> {insight.riskScore}/100</p>
+                            <p class="slds-text-color_weak">Guides review only. It doesn't change the customer's rights.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 class="slds-text-heading_small slds-m-top_medium">Deadlines</h3>
+                <template lwc:if={hasDeadlines}>
+                    <ul class="slds-m-top_x-small">
+                        <template for:each={deadlines} for:item="dl">
+                            <li key={dl.label} class="deadline">
+                                <span class={dl.badgeClass}>{dl.badge}</span>
+                                <span class="slds-m-left_small"><b>{dl.label}</b></span>
+                                <span class="slds-m-left_small slds-text-color_weak">
+                                    <lightning-formatted-date-time value={dl.dueDate} year="numeric" month="short" day="2-digit" time-zone="UTC"></lightning-formatted-date-time>
+                                </span>
+                            </li>
+                        </template>
+                    </ul>
+                </template>
+                <template lwc:else>
+                    <p class="slds-text-color_weak">No open deadlines. The dispute is closed.</p>
+                </template>
+
+                <template lwc:if={hasSignals}>
+                    <h3 class="slds-text-heading_small slds-m-top_medium">Risk signals</h3>
+                    <ul class="slds-list_dotted slds-m-top_x-small">
+                        <template for:each={insight.riskSignals} for:item="s">
+                            <li key={s}>{s}</li>
+                        </template>
+                    </ul>
+                </template>
+
+                <template lwc:if={hasLiability}>
+                    <h3 class="slds-text-heading_small slds-m-top_medium">Customer liability</h3>
+                    <div class="slds-box slds-box_x-small slds-m-top_x-small">
+                        <p><span class="big">{liabilityText}</span> <span class="slds-text-color_weak">maximum</span></p>
+                        <p>{insight.liabilityRule}</p>
+                        <ul class="slds-list_dotted slds-m-top_x-small">
+                            <template for:each={insight.liabilityNotes} for:item="n">
+                                <li key={n} class="slds-text-body_small">{n}</li>
+                            </template>
+                        </ul>
+                    </div>
+                </template>
+
+                <h3 class="slds-text-heading_small slds-m-top_medium">Evidence ({providedCount} of {evidenceCount})</h3>
+                <div class="slds-m-top_x-small">
+                    <template for:each={evidence} for:item="e">
+                        <lightning-input key={e.label} type="checkbox" label={e.label} checked={e.provided} data-label={e.label}
+                            onchange={handleEvidence} disabled={busy}></lightning-input>
+                    </template>
+                </div>
+
+                <h3 class="slds-text-heading_small slds-m-top_medium">Customer letters</h3>
+                <template lwc:if={hasSuggested}>
+                    <p class="slds-text-body_small slds-m-top_x-small">Due now: {suggestedText}</p>
+                </template>
+                <div class="slds-grid slds-grid_vertical-align-end slds-gutters_x-small slds-m-top_x-small">
+                    <div class="slds-col">
+                        <lightning-combobox label="Letter" options={letterOptions} value={letterType} onchange={handleLetterType}></lightning-combobox>
+                    </div>
+                    <div class="slds-col slds-grow-none">
+                        <lightning-button label="Draft letter" icon-name="utility:email" onclick={handleDraftLetter} disabled={busy}></lightning-button>
+                    </div>
+                </div>
+                <template for:each={letters} for:item="l">
+                    <div key={l.id} class="slds-box slds-box_x-small slds-m-top_small">
+                        <div class="slds-grid slds-grid_align-spread">
+                            <b>{l.name} · {l.letterType}</b>
+                            <span class={l.statusClass}>{l.statusText}</span>
+                        </div>
+                        <template lwc:if={l.isDraft}>
+                            <template lwc:if={l.hasPlaceholders}>
+                                <p class="slds-text-color_error slds-text-body_small">Complete the [Investigator: ...] lines before sending.</p>
+                            </template>
+                            <lightning-textarea class="letter" label="Letter text" value={l.body} data-id={l.id}></lightning-textarea>
+                            <lightning-button-group class="slds-m-top_x-small">
+                                <lightning-button label="Save" data-id={l.id} onclick={handleSaveLetter} disabled={busy}></lightning-button>
+                                <lightning-button label="Mark sent" variant="brand" data-id={l.id} data-send="true" onclick={handleSaveLetter} disabled={busy}></lightning-button>
+                            </lightning-button-group>
+                        </template>
+                        <template lwc:else>
+                            <pre class="notes slds-m-top_x-small">{l.body}</pre>
+                        </template>
+                    </div>
+                </template>
+
+                <h3 class="slds-text-heading_small slds-m-top_medium">Draft case notes</h3>
+                <pre class="notes slds-box slds-box_x-small slds-m-top_x-small">{insight.notes}</pre>
+            </div>
+        </template>
+        <template lwc:elseif={error}>
+            <p class="slds-p-horizontal_small slds-text-color_error">{error}</p>
+        </template>
+        <template lwc:else>
+            <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+        </template>
+    </lightning-card>
+</template>

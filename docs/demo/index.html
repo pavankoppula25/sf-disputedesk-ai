@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DisputeDesk AI demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: an operations desk at a bank, exact and calm.
+   IDEA: a departures board for deadlines; every dispute is a train that must leave on time.
+   PICTURE: the working demo itself: agent chat beside the dispute record, deadline numerals hanging large.
+   COLOUR and TYPE: white, black, signal red for overdue, one grey; Archivo wide for numerals.
+   LAYOUT: modest title, then chat | record, then the full-width queue. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#5d5d5d,#a3a3a3);--line:light-dark(#d9d9d9,#2c2c2c);--soft:light-dark(#f4f4f2,#181818);--red:#e4002b;--amber:light-dark(#9a5b00,#f0b44c);--green:light-dark(#11733a,#55c983)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1320px;margin:0 auto}
+header.band{padding-bottom:8px;border-bottom:6px solid var(--ink)}
+h1{font-size:clamp(30px,4vw,46px);line-height:1.05;margin:0;font-stretch:112%;font-weight:800;text-wrap:balance}
+h2{font-size:20px;margin:0 0 10px;font-stretch:112%;font-weight:800}
+.lede{color:var(--mute);max-width:70ch;margin:10px 0 0}
+.note{font-size:13px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{border-top:3px solid var(--ink);padding-top:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+button,select,input,textarea{font:inherit;color:inherit}
+.chip{border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.chat{height:380px;overflow-y:auto;border:1px solid var(--line);padding:12px;background:var(--soft);display:flex;flex-direction:column;gap:10px}
+.msg{max-width:88%;padding:10px 12px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.cust{align-self:flex-end;background:var(--ink);color:var(--bg);border-bottom-right-radius:2px}
+.agent{align-self:flex-start;background:var(--bg);border:1px solid var(--line);border-bottom-left-radius:2px}
+.act{align-self:flex-start;font-size:14px;border-left:4px solid var(--red);padding:6px 10px;background:var(--bg);width:88%}
+.act b{font-stretch:112%}
+.act dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;margin:6px 0 0}
+.act dt{color:var(--mute)}.act dd{margin:0}
+form{display:grid;gap:10px;margin-top:12px}
+textarea{width:100%;min-height:76px;padding:10px;border:1px solid var(--line);background:var(--bg);font-size:16px;border-radius:4px}
+.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(max-width:600px){.fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+label{font-size:13px;color:var(--mute);display:grid;gap:2px}
+input,select{min-height:44px;padding:6px 8px;border:1px solid var(--line);background:var(--bg);font-size:16px;border-radius:4px;width:100%}
+label.check{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:15px}
+label.check input{width:22px;min-height:22px;accent-color:var(--ink)}
+.primary{background:var(--ink);color:var(--bg);border:0;min-height:48px;padding:0 22px;font-weight:700;cursor:pointer;border-radius:4px;justify-self:start}
+.primary:disabled{opacity:.5;cursor:wait}
+.rec-head{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;justify-content:space-between}
+.rec-no{font-size:28px;font-weight:800;font-stretch:125%;letter-spacing:.01em}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;border:1px solid var(--ink);font-size:14px;white-space:nowrap}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:12px 0}
+.facts div{background:var(--bg);padding:10px}
+.facts span{display:block;font-size:13px;color:var(--mute)}
+.facts b{font-size:17px}
+@media(max-width:600px){.facts{grid-template-columns:minmax(0,1fr)}}
+.board{border-top:2px solid var(--ink)}
+.dl{display:grid;grid-template-columns:5.2em minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.dl .num{font-size:34px;font-weight:800;font-stretch:125%;line-height:1;text-align:right;font-variant-numeric:tabular-nums}
+.dl .num small{display:block;font-size:12px;font-weight:500;font-stretch:100%;color:var(--mute)}
+.dl.overdue .num{color:var(--red)}.dl.soon .num{color:var(--amber)}
+.dl .when{white-space:nowrap;color:var(--mute)}
+.risk{display:flex;gap:12px;align-items:center;margin:14px 0 4px}
+.meter{flex:1;height:10px;background:var(--soft);border:1px solid var(--line)}
+.meter i{display:block;height:100%;background:var(--ink)}
+.meter.High i{background:var(--red)}
+ul{margin:6px 0;padding-left:20px}
+.ev{display:grid;gap:4px;margin:6px 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--soft);border:1px solid var(--line);padding:12px;margin:6px 0 0;max-height:320px;overflow:auto}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:16px}
+.liab{border-left:4px solid var(--ink);padding:4px 0 4px 12px;margin:6px 0}
+.liab p{margin:2px 0}.big{font-size:22px;font-stretch:112%}
+.letter{border:1px solid var(--line);padding:10px;margin-top:10px}
+.letter textarea{font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;min-height:220px}
+.pill.ok{border-color:var(--green);color:var(--green)}
+.err{color:var(--red);font-weight:700;margin:4px 0}
+.alerts{border:2px solid var(--ink);padding:10px 14px;margin:0 0 14px}
+.alerts h3{margin:0 0 4px;font-size:16px;font-stretch:112%}
+.alerts ul{margin:4px 0;padding-left:18px}.alerts li{margin:6px 0}
+.ghost{border:1px solid var(--ink);background:transparent;min-height:44px;padding:0 16px;border-radius:4px;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:500;border-bottom:2px solid var(--ink);padding:8px 6px}
+td{border-bottom:1px solid var(--line);padding:10px 6px;vertical-align:top}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.sel td{background:var(--soft)}
+tbody tr{cursor:pointer}
+.left{white-space:nowrap;font-weight:700}.left.overdue{color:var(--red)}.left.soon{color:var(--amber)}
+pre,.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.msg,.act{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<header class="band">
+  <h1>DisputeDesk AI: watch a card dispute open itself</h1>
+  <p class="lede">Pick a scenario or type your own complaint as the customer. The agent classifies it, opens the dispute, and the record fills in with Regulation E or Z deadlines, the customer's maximum liability, a risk score, an evidence checklist, customer letters and draft case notes. The queue shows the alerts the nightly job would send.</p>
+  <p class="note">Simulation: the same rules as the Apex code, running in your browser with sample data. This is not a Salesforce org, and nothing is saved.</p>
+</header>
+
+<main>
+<section class="band grid">
+  <div class="panel">
+    <h2>Agent conversation, verified as Jordan Rivera</h2>
+    <div class="chips" id="scenarios"></div>
+    <div class="chat" id="chat" aria-live="polite"></div>
+    <form id="form">
+      <label for="text">Customer message</label>
+      <textarea id="text" placeholder="I don't recognize a $649 charge from ELECTROSHOP"></textarea>
+      <div class="fields">
+        <label>Merchant<input id="merchant"></label>
+        <label>Amount ($)<input id="amount" type="number" step="0.01" min="0" inputmode="decimal"></label>
+        <label>Card<select id="card"><option>Debit</option><option>Credit</option></select></label>
+        <label>Last 4<input id="last4" maxlength="4" inputmode="numeric"></label>
+        <label>Transaction (days ago)<input id="txnAgo" type="number" min="0" value="5"></label>
+        <label>Statement (days ago)<input id="stmtAgo" type="number" min="0" value="3"></label>
+      </div>
+      <label class="check"><input type="checkbox" id="present"> Physical card used (chip, tap or swipe)</label>
+      <div class="fields"><label class="check"><input type="checkbox" id="lost"> Card lost or stolen</label><label>Learned of loss (days ago)<input id="learned" type="number" min="0"></label></div>
+      <button class="primary" id="send" type="button">Send to agent</button>
+    </form>
+  </div>
+
+  <div class="panel" id="record"></div>
+</section>
+
+<section class="band">
+  <div class="panel">
+    <div class="rec-head"><h2>Investigator queue, sorted by next deadline</h2><span class="note" id="today"></span></div>
+    <div class="alerts" id="alerts"></div>
+    <div class="chips" id="views"></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Dispute</th><th>Customer</th><th>Reason</th><th>Amount</th><th>Status</th><th>Next deadline</th><th>Time left</th><th>Risk</th></tr></thead><tbody id="queue"></tbody></table></div>
+    <p class="note">Business days skip weekends and the 2026–2027 Federal Reserve holidays. Sample customers and merchants are made up.</p>
+  </div>
+</section>
+</main>
+
+<script>
+{
+const RULES = [{"code": "FRAUD", "label": "Fraud or unauthorized", "weight": 10, "patterns": ["\\b(did ?n[o']?t (make|authori[sz]e|recogni[sz]e)|do ?n[o']?t recogni[sz]e|never (made|authori[sz]ed)|not me|was ?n[o']?t me|unauthori[sz]ed|fraud\\w*|stolen|lost (my )?(card|wallet)|someone (else )?(used|made|charged)|hacked|compromised|identity theft)\\b"], "evidence": ["Customer fraud affidavit", "Card status confirmed (lost, stolen or still with the customer)", "How the card was used (in store, online or mobile wallet)", "Customer confirms no one else had access to the card"], "network": 120, "debitOnly": false}, {"code": "NOT_RECEIVED", "label": "Goods or services not received", "weight": 10, "patterns": ["\\b(never (arrived|came|showed up|delivered|received|got)|(did ?n[o']?t|have ?n[o']?t|has ?n[o']?t|was ?n[o']?t) (arrive|come|receive|get|been delivered|shipped|delivered))\\b", "\\b(not (received|delivered|shipped)|no (delivery|package|tracking)|still waiting|package (was )?(lost|missing))\\b"], "evidence": ["Expected delivery or service date", "Proof the customer contacted the merchant", "Order confirmation or receipt"], "network": 120, "debitOnly": false}, {"code": "NOT_AS_DESCRIBED", "label": "Not as described or defective", "weight": 10, "patterns": ["\\b(broken|damaged|defective|counterfeit|fake|wrong (item|size|colou?r|product|model)|not as (described|advertised|pictured)|different (from|than) (what|the)|poor quality|does ?n[o']?t work|stopped working|missing parts)\\b"], "evidence": ["Description of what was wrong", "Photos or other proof of the problem", "Proof of return or a return attempt", "Proof the customer contacted the merchant"], "network": 120, "debitOnly": false}, {"code": "DUPLICATE", "label": "Duplicate charge", "weight": 12, "patterns": ["\\b((charged|billed|debited|taken) (me )?(twice|two times|double|2 times|multiple times|more than once)|duplicate\\w*|double (charge|charged|billed|payment)|same (charge|transaction|amount) (twice|two times|again))\\b"], "evidence": ["Details of both charges", "Confirmation that only one purchase was made"], "network": 120, "debitOnly": false}, {"code": "CANCELLED_RECURRING", "label": "Cancelled recurring charge", "weight": 12, "patterns": ["\\b((cancel+ed|cancel+ation|unsubscribed|terminated)\\b.{0,60}\\b(subscription|membership|plan|recurring|renewal|trial|service)|free trial|auto.?renew\\w*|still (being )?(charg|bill)\\w*|keeps? (charging|billing))\\b"], "evidence": ["Cancellation date", "Cancellation confirmation or proof of the cancellation request", "Merchant cancellation policy, if available"], "network": 120, "debitOnly": false}, {"code": "INCORRECT_AMOUNT", "label": "Incorrect amount", "weight": 10, "patterns": ["\\b((wrong|incorrect|different|higher) (amount|price|total)|over ?charged|charged (me )?(more|extra|too much)|tip (was )?(changed|added|altered|increased)|amount (was|is) (wrong|incorrect|higher|different))\\b"], "evidence": ["Receipt showing the agreed amount", "Amount posted to the statement"], "network": 120, "debitOnly": false}, {"code": "CREDIT_NOT_PROCESSED", "label": "Refund or credit not processed", "weight": 14, "patterns": ["(\\bno|never (got|received)( my| a| the)?|have ?n[o']?t (received|gotten|got)( my| a| the)?|did ?n[o']?t (receive|get)( my| a| the)?|still waiting (for|on)( my| a| the)?)\\s+(\\w+\\s+)?(refund|credit)\\b(?! card)", "\\b(refund|credit)\\b(?! card)\\s+(\\w+\\s+){0,3}(never|not|has ?n[o']?t|is ?n[o']?t|was ?n[o']?t|still|pending)\\b|\\bpromised (me )?(a |the )?(refund|credit)\\b|\\b(returned|sent (it )?back)\\b.{0,80}\\b(refund|credit|money back)\\b"], "evidence": ["Proof of return (tracking or return receipt)", "Refund or credit promise from the merchant", "Date the item was returned or the service was cancelled"], "network": 120, "debitOnly": false}, {"code": "ATM_CASH", "label": "ATM cash not dispensed", "weight": 15, "patterns": ["\\b(atm|cash machine)\\b.{0,80}\\b(did ?n[o']?t|never|no|less|partial|only|wrong|without)\\b.{0,40}\\b(cash|money|dispens\\w*|bills?|give|gave)\\b|\\bcash (was ?n[o']?t|was not|not|never) (dispensed|given|come out)\\b"], "evidence": ["ATM location, date and time", "Amount requested and amount received"], "network": 120, "debitOnly": true}];
+const HOLIDAYS = new Set(['2026-01-01','2026-01-19','2026-02-16','2026-05-25','2026-06-19','2026-09-07','2026-10-12','2026-11-11','2026-11-26','2026-12-25','2027-01-01','2027-01-18','2027-02-15','2027-05-31','2027-07-05','2027-09-06','2027-10-11','2027-11-11','2027-11-25']);
+const CLOSED = ['Resolved - Customer Favor','Resolved - Merchant Favor','Withdrawn'];
+const STATUSES = ['New','Evidence Needed','Under Investigation','Provisional Credit Issued','Filed with Network','Resolved - Customer Favor','Resolved - Merchant Favor','Withdrawn'];
+const OTHER = {code:'OTHER',label:'Other or unclear',evidence:['Customer explanation of the problem','Any receipts or messages from the merchant'],network:120};
+const SET = {high:1000,window:90,repeat:2,notice:60};
+const COMPILED = RULES.map(r => ({...r, res: r.patterns.map(p => new RegExp(p,'gi'))}));
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+const day0 = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const TODAY = day0(new Date());
+const add = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
+const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const fmt = d => d ? d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) : '';
+const money = n => n == null || n === '' ? '' : Number(n).toLocaleString('en-US',{style:'currency',currency:'USD'});
+const isBiz = d => d.getDay() !== 0 && d.getDay() !== 6 && !HOLIDAYS.has(iso(d));
+const addBiz = (d,n) => { let x = new Date(d), k = 0; while (k < n) { x = add(x,1); if (isBiz(x)) k++; } return x; };
+const bizUntil = (from,to) => { let c = 0, x = new Date(from); if (to >= from) { while (x < to) { x = add(x,1); if (isBiz(x)) c++; } return c; } x = new Date(to); while (x < from) { x = add(x,1); if (isBiz(x)) c--; } return c; };
+const luhn = s => { if (s.length < 13 || s.length > 19) return false; let sum = 0, dbl = false; for (let i = s.length-1; i >= 0; i--) { let n = +s[i]; if (dbl) { n *= 2; if (n > 9) n -= 9; } sum += n; dbl = !dbl; } return sum % 10 === 0; };
+const mask = t => (t||'').replace(/(?<!\d)(?:\d[ -]?){12,18}\d(?!\d)/g, m => { const d = m.replace(/\D/g,''); return luhn(d) ? '**** ' + d.slice(-4) : m; }).replace(/(?<!\d)\d{3}-\d{2}-(\d{4})(?!\d)/g, '***-**-$1');
+const FAMILY = /\b(my|our) (son|daughter|kid|kids|child|children|husband|wife|partner|boyfriend|girlfriend|roommate|friend|brother|sister|mom|dad|mother|father|nephew|niece)\b/i;
+
+function classify(text, card) {
+  const t = (text||'').toLowerCase(); let best = null, bestScore = 0, bestHits = 0, total = 0; const hit = [];
+  for (const r of COMPILED) {
+    if (r.debitOnly && card === 'Credit') continue;
+    const hits = r.res.reduce((n,re) => n + ((t.match(re)||[]).length), 0);
+    if (!hits) continue;
+    const score = hits * r.weight; total += score; hit.push(r.label);
+    if (score > bestScore) { best = r; bestScore = score; bestHits = hits; }
+  }
+  if (!best) return {...OTHER, confidence:0, also:[]};
+  const confidence = hit.length === 1 ? (bestHits >= 2 ? 90 : 75) : Math.min(85, Math.round(100*bestScore/total));
+  return {code:best.code,label:best.label,evidence:best.evidence,network:best.network,confidence,also:hit.filter(l => l !== best.label)};
+}
+function regZ(rec, close) {
+  const cap = add(rec,90); if (!close) return cap;
+  const cd = (y,m) => new Date(y, m, Math.min(close, new Date(y, m+1, 0).getDate()));
+  let cur = cd(rec.getFullYear(), rec.getMonth()); if (cur < rec) cur = cd(rec.getFullYear(), rec.getMonth()+1);
+  const two = cd(cur.getFullYear(), cur.getMonth()+2); return two < cap ? two : cap;
+}
+function deadlines(d) {
+  const out = [];
+  if (!CLOSED.includes(d.status)) {
+    if (d.pcBy && !d.pcDate) out.push(['Decide or provisionally credit (Reg E)', d.pcBy]);
+    if (d.ackBy && !d.ack) out.push(['Send written acknowledgment (Reg Z)', d.ackBy]);
+    if (d.netBy && d.status !== 'Filed with Network') out.push(['File chargeback with the card network', d.netBy]);
+    if (d.resolveBy) out.push(['Finish the investigation', d.resolveBy]);
+  }
+  if (d.pcNoticeBy && !d.pcNoticeSent) out.push(['Send provisional credit notice (Reg E)', d.pcNoticeBy]);
+  if (d.resultsBy && !d.resultsSent) out.push(['Send results letter', d.resultsBy]);
+  return out.sort((a,b) => a[1]-b[1]).map(([label,date]) => { const left = bizUntil(TODAY,date); return {label,date,left,state: date < TODAY ? 'overdue' : left <= 3 ? 'soon' : 'ok'}; });
+}
+function liability(d) {
+  const r = {max:null, rule:'', notes:[]};
+  if (d.reason.code !== 'FRAUD') { r.rule = 'Not applicable: liability limits cover unauthorized use only'; return r; }
+  const amt = d.amount || 0, lesser = c => Math.min(c, amt);
+  if (d.card === 'Credit') { r.rule = 'Reg Z 1026.12(b): lesser of $50 or the amount before notice'; r.max = lesser(50); }
+  else if (d.lost) {
+    if (!d.learned) { r.rule = 'Reg E 1005.6(b): needs the date the customer learned of the loss'; r.notes.push('Record when the customer learned the card was lost or stolen.'); }
+    else {
+      const end = addBiz(d.learned, 2);
+      if (d.received <= end) { r.rule = 'Reg E 1005.6(b)(1): reported within 2 business days, lesser of $50 or transfers before notice'; r.max = lesser(50); }
+      else if (d.txn && d.txn <= end) { r.rule = 'Reg E 1005.6(b)(2)(i): reported late, but this transaction was within the first 2 business days'; r.max = lesser(50); r.notes.push(`Two-business-day window ended ${fmt(end)}.`); }
+      else { r.rule = 'Reg E 1005.6(b)(2): reported after 2 business days, up to $500'; r.max = lesser(500); r.notes.push(`Liable for this only if the bank can show it would not have happened had the customer reported by ${fmt(end)}. Otherwise $0.`); }
+    }
+  } else { r.rule = 'Reg E 1005.6(b)(3): card not lost or stolen, $0 if reported within 60 days of the statement'; r.max = 0; }
+  if (d.card !== 'Credit' && !d.timely && d.stmt) r.notes.push(`Reported over 60 days after the statement: the customer may also be liable, with no dollar cap, for transfers after ${fmt(add(d.stmt,60))} that timely notice would have prevented.`);
+  r.notes.push('Liability can be imposed only if the bank gave the required disclosures.');
+  return r;
+}
+function analyze(d, reclassify) {
+  d.statement = mask(d.statement);
+  if (d.status === 'Provisional Credit Issued' && !d.pcDate) d.pcDate = TODAY;
+  if (d.status.startsWith('Resolved') && !d.resDate) d.resDate = TODAY;
+  if (reclassify || !d.reason) d.reason = classify(d.statement, d.card);
+  const rec = d.received, credit = d.card === 'Credit';
+  d.regulation = credit ? 'Regulation Z' : 'Regulation E';
+  d.timely = !d.stmt || rec <= add(d.stmt, SET.notice);
+  d.pcBy = credit ? null : addBiz(rec, d.newAcct ? 20 : 10);
+  d.ackBy = credit ? add(rec,30) : null;
+  d.resolveBy = credit ? regZ(rec, d.close) : add(rec, (d.pos !== false || d.newAcct) ? 90 : 45);
+  d.netBy = d.txn ? add(d.txn, d.reason.network) : null;
+  d.pcNoticeBy = !credit && d.pcDate ? addBiz(d.pcDate, 2) : null;
+  d.resultsBy = !d.resDate || d.status === 'Withdrawn' ? null : credit ? d.resolveBy : addBiz(d.resDate, 3);
+  d.liab = liability(d);
+  const others = DISPUTES.filter(x => x !== d && x.account === d.account && x.received >= add(TODAY,-SET.window)).length;
+  const sig = []; const s = (p,t) => sig.push([p,t]);
+  if (others >= SET.repeat*2) s(35, `${others} other disputes on this account in the last ${SET.window} days`); else if (others >= SET.repeat) s(20, `${others} other disputes on this account in the last ${SET.window} days`);
+  if (!d.timely) s(15, 'Reported more than 60 days after the statement. Check how late notice affects liability');
+  if (d.amount >= SET.high) s(15, `Amount is at or above ${money(SET.high)}`);
+  if (d.reason.code === 'FRAUD' && d.present) s(20, 'Fraud claimed on a card-present transaction');
+  if (d.reason.code === 'FRAUD' && FAMILY.test(d.statement)) s(20, 'Statement mentions a family member or friend. Check whether they had permission to use the card');
+  if (d.newAcct) s(10, 'Account is less than 30 days old');
+  d.risk = Math.min(100, sig.reduce((n,x) => n + x[0], 0)); d.level = d.risk >= 50 ? 'High' : d.risk >= 25 ? 'Medium' : 'Low';
+  d.signals = sig.map(([p,t]) => `${t} (+${p})`);
+  d.missing = d.reason.evidence.filter(e => !d.have.has(e));
+  if (d.status === 'New' && d.missing.length) d.status = 'Evidence Needed';
+  else if (d.status === 'Evidence Needed' && !d.missing.length) d.status = 'Under Investigation';
+  d.dls = deadlines(d);
+  d.notes = notes(d);
+  return d;
+}
+function notes(d) {
+  const L = ['DISPUTE SUMMARY (draft by DisputeDesk AI - review before filing)', `Reason: ${d.reason.label} (confidence ${d.reason.confidence}%)`];
+  if (d.reason.also.length) L.push('Also possible: ' + d.reason.also.join(', '));
+  L.push(`Card: ${d.card} card${d.last4 ? ' ending ' + d.last4 : ''}, ${d.present ? 'card present' : 'card not present'}`);
+  L.push(`Transaction: ${d.amount ? money(d.amount) : 'amount not given'}${d.merchant ? ' at ' + d.merchant : ''}${d.txn ? ' on ' + iso(d.txn) : ''}`);
+  L.push(`Notice received: ${iso(d.received)}${!d.stmt ? ' (statement date not recorded)' : d.timely ? ' (within 60 days of statement)' : ' (LATE: more than 60 days after statement)'}`);
+  L.push('Regulation: ' + d.regulation, 'Deadlines:', ...d.dls.map(x => `  - ${x.label}: ${iso(x.date)}`));
+  if (d.liab.max != null) L.push(`Max customer liability: ${money(d.liab.max)} (${d.liab.rule})`);
+  L.push(`Risk: ${d.level} (${d.risk}/100)`, ...d.signals.map(x => '  - ' + x));
+  if (d.missing.length) L.push('Evidence still needed:', ...d.missing.map(x => '  - ' + x)); else L.push('Evidence: all required evidence provided');
+  if (d.statement) L.push('Customer statement (masked): ' + d.statement);
+  return L.join('\n');
+}
+
+const PH = '[Investigator:';
+const LETTERS = ['Acknowledgment','Provisional Credit Notice','Evidence Request','Resolution - Error Found','Resolution - No Error'];
+function suggested(d) {
+  const t = [];
+  if (d.card === 'Credit' && !d.ack) t.push(LETTERS[0]);
+  if (d.pcDate && !d.pcNoticeSent) t.push(LETTERS[1]);
+  if (d.missing.length && !d.status.startsWith('Resolved')) t.push(LETTERS[2]);
+  if (d.status === 'Resolved - Customer Favor' && !d.resultsSent) t.push(LETTERS[3]);
+  if (d.status === 'Resolved - Merchant Favor' && !d.resultsSent) t.push(LETTERS[4]);
+  return t;
+}
+function buildLetter(d, type) {
+  const amt = d.amount ? money(d.amount) : 'the disputed amount', card = `${d.card.toLowerCase()} card${d.last4 ? ' ending in ' + d.last4 : ''}`;
+  const charge = `${amt}${d.merchant ? ' from ' + d.merchant : ''}${d.txn ? ' on ' + fmt(d.txn) : ''}`, by = d.resolveBy ? 'by ' + fmt(d.resolveBy) : 'as soon as possible';
+  const p = ['Sample Community Bank', fmt(TODAY), '', d.customer, `Re: Dispute ${d.name}, ${card}`, '', `Dear ${d.customer},`, ''];
+  if (type === LETTERS[0]) { p.push(`We received your notice on ${fmt(d.received)} about a charge of ${charge} on your ${card}. We are investigating it under dispute ${d.name}.`); if (d.card === 'Credit') p.push('', 'While we investigate, you do not have to pay the disputed amount or any finance charges on it, and we will not report it as delinquent. You must still pay the rest of your bill.'); p.push('', `We will finish our investigation ${by} and write to you with the results.`); }
+  if (type === LETTERS[1]) p.push(`On ${fmt(d.pcDate || TODAY)} we provisionally credited ${amt} to your account while we investigate dispute ${d.name}.`, '', `You can use these funds during our investigation. We will finish ${by} and tell you the results. If we find that no error occurred, we will tell you the date and amount before we reverse the credit.`);
+  if (type === LETTERS[2]) p.push(`We are investigating your dispute of ${charge}. To help us, please send the following:`, ...d.missing.map(m => '  - ' + m), '', 'You can reply to this letter, upload documents in online banking or call us at 1-800-555-0100.');
+  if (type === LETTERS[3]) p.push(`We have completed our investigation of dispute ${d.name} for ${charge}. We found an error, and the ${amt} credit to your account is now final.`, '', '[Investigator: confirm any related fees or interest that were refunded, then delete this line.]');
+  if (type === LETTERS[4]) { p.push(`We have completed our investigation of dispute ${d.name} for ${charge}. We found that the charge was correct.`, '', '[Investigator: explain the findings and the reasons for this decision, then delete this line.]', '', 'You may ask for copies of the documents we relied on in our investigation by calling us at 1-800-555-0100.'); if (d.card !== 'Credit' && d.pcDate) p.push('', `We will reverse the provisional credit of ${amt} on [Investigator: date of the debit]. For five business days after this notice, we will honor checks and preauthorized payments to others that would have been paid if the credit had stayed, without charging you for them.`); if (d.card === 'Credit') p.push('', '[Investigator: state the amount now due and the date it must be paid, then delete this line.]'); }
+  p.push('', 'If you have questions, please contact us at 1-800-555-0100.', '', 'Sincerely,', 'Sample Community Bank Card Disputes');
+  return p.join('\n');
+}
+let seq = 100, lseq = 0; const DISPUTES = [];
+function create(o) {
+  const d = {status:'New', pos:true, ack:false, letters:[], ...o, name:'DD-000' + (++seq), have:new Set(o.have||[])};
+  d.learned = o.learnedAgo == null ? null : add(TODAY, -o.learnedAgo); d.pcDate = o.pcAgo == null ? null : add(TODAY, -o.pcAgo); d.resDate = o.resAgo == null ? null : add(TODAY, -o.resAgo);
+  d.received = add(TODAY, -(o.recAgo||0)); d.txn = o.txnAgo == null ? null : add(TODAY,-o.txnAgo); d.stmt = o.stmtAgo == null ? null : add(TODAY,-o.stmtAgo);
+  DISPUTES.push(d); return analyze(d, true);
+}
+const J = {account:'A', customer:'Jordan Rivera'}, P = {account:'B', customer:'Priya Shah'};
+create({...J, card:'Debit', last4:'4417', merchant:'ELECTROSHOP ONLINE', amount:649, txnAgo:25, stmtAgo:20, recAgo:17, statement:"I don't recognize this charge. I never made this purchase and my card 4111 1111 1111 1111 is still in my wallet."});
+create({...J, card:'Debit', last4:'4417', merchant:'BLUE PLATE DINER', amount:86.40, txnAgo:12, stmtAgo:9, recAgo:9, statement:'I was charged twice for the same dinner.'});
+create({...P, card:'Credit', last4:'0092', merchant:'IRONWORKS GYM', amount:59.99, close:15, txnAgo:30, stmtAgo:20, recAgo:26, statement:'I cancelled my gym membership in August but they keep charging me every month.'});
+create({...P, card:'Debit', last4:'7731', present:true, merchant:'GAMEZONE MEGASTORE', amount:1899, txnAgo:95, stmtAgo:90, recAgo:2, statement:'This is fraud. Maybe my son used the card, I did not authorize it.'});
+create({...J, card:'Credit', last4:'5512', ack:true, merchant:'COMFY COUCHES', amount:899, txnAgo:40, stmtAgo:30, recAgo:14, statement:'I ordered a couch six weeks ago and it never arrived. The seller stopped answering.', have:['Expected delivery or service date','Proof the customer contacted the merchant','Order confirmation or receipt']});
+create({...J, card:'Debit', last4:'4417', merchant:'NIGHTOWL TAXI', amount:212.50, lost:true, learnedAgo:6, txnAgo:5, stmtAgo:2, recAgo:3, status:'Provisional Credit Issued', pcAgo:1, statement:'My wallet was stolen on Friday and someone used my card for taxi rides. I did not make these charges.'});
+create({...P, card:'Debit', last4:'7731', merchant:'SUNSET RESORTS', amount:340, txnAgo:50, stmtAgo:40, recAgo:35, status:'Resolved - Merchant Favor', pcAgo:28, pcNoticeSent:true, resAgo:1, statement:'The hotel charged a different amount than the price I booked, I was overcharged.'});
+create({...P, card:'Debit', last4:'7731', merchant:'TRAILHEAD OUTFITTERS', amount:129.95, txnAgo:35, stmtAgo:28, recAgo:1, statement:'I returned the boots a month ago and still no refund.'});
+let selected = DISPUTES[0], view = 'all', busy = false;
+
+const SCENARIOS = [
+  {label:'Unknown charge', text:"I don't recognize a charge from ELECTROSHOP. I never made this purchase.", merchant:'ELECTROSHOP ONLINE', amount:649, card:'Debit', last4:'4417', txn:6, stmt:2, present:false},
+  {label:'Charged twice', text:'I was charged twice at Blue Plate Diner for the same dinner.', merchant:'BLUE PLATE DINER', amount:86.40, card:'Debit', last4:'4417', txn:4, stmt:1, present:true},
+  {label:'Never arrived', text:'I ordered a standing desk a month ago and it never arrived. The seller stopped answering.', merchant:'DESKCRAFT', amount:420, card:'Credit', last4:'5512', txn:30, stmt:12, present:false},
+  {label:'Gym still charging', text:'I cancelled my gym membership in October but they keep charging me.', merchant:'IRONWORKS GYM', amount:59.99, card:'Credit', last4:'5512', txn:8, stmt:3, present:false},
+  {label:'ATM no cash', text:'The ATM did not give me the cash but my account was debited $200.', merchant:'ATM 5TH AND MAIN', amount:200, card:'Debit', last4:'4417', txn:1, stmt:'', present:true},
+  {label:'Lost wallet', text:'My wallet was stolen two days ago and someone used my card at a gas station. I did not make this purchase.', merchant:'QUICKFUEL 4410', amount:95.20, card:'Debit', last4:'4417', txn:1, stmt:'', present:true, lost:true, learned:2},
+  {label:'Check a status', text:'What is the status of my dispute DD-000102?'},
+  {label:"Someone else's dispute", text:'Can you tell me the status of DD-000103?'}
+];
+$('scenarios').innerHTML = SCENARIOS.map((s,i) => `<button type="button" class="chip" data-i="${i}">${esc(s.label)}</button>`).join('');
+$('scenarios').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return; const s = SCENARIOS[+b.dataset.i];
+  $('text').value = s.text;
+  if (s.merchant) { $('merchant').value = s.merchant; $('amount').value = s.amount; $('card').value = s.card; $('last4').value = s.last4; $('txnAgo').value = s.txn; $('stmtAgo').value = s.stmt; $('present').checked = s.present; $('lost').checked = !!s.lost; $('learned').value = s.learned ?? ''; }
+  $('text').focus();
+});
+
+const chat = $('chat');
+const say = (cls, html) => { const el = document.createElement('div'); el.className = cls; el.innerHTML = html; chat.appendChild(el); chat.scrollTop = chat.scrollHeight; };
+const action = (name, rows) => say('act', `<b>⚙ ${esc(name)}</b><dl>${rows.map(([k,v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`);
+const wait = ms => new Promise(r => setTimeout(r, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : ms));
+say('agent', esc("Hi Jordan, I'm the card services agent. Tell me about the charge you want to dispute, or give me a dispute number to check."));
+
+$('form').addEventListener('submit', e => { e.preventDefault(); sendMessage(); });
+$('send').addEventListener('click', () => sendMessage());
+$('text').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); sendMessage(); } });
+async function sendMessage() {
+  if (busy) return; const text = $('text').value.trim(); if (!text) { $('text').focus(); return; }
+  busy = true; $('send').disabled = true; say('msg cust', esc(mask(text))); $('text').value = '';
+  try {
+    const num = text.match(/DD-\d{6}/i);
+    if (num) {
+      await wait(500);
+      const d = DISPUTES.find(x => x.name === num[0].toUpperCase());
+      const mine = d && d.account === 'A';
+      action('Get Card Dispute Status', [['Dispute number', num[0].toUpperCase()], ['Account', 'Jordan Rivera (verified)'], ['Found', mine ? 'true' : 'false'], ...(mine ? [['Status', d.status]] : [])]);
+      await wait(400);
+      say('msg agent', esc(mine ? statusMsg(d) : 'I could not find a dispute with that number on your account. Please check the number.'));
+      if (mine) select(d);
+      return;
+    }
+    await wait(500);
+    const c = classify(mask(text), $('card').value);
+    action('Classify Card Dispute', [['Reason', c.label], ['Confidence', c.confidence + '%'], ['Evidence needed', c.evidence.join('; ')]]);
+    await wait(500);
+    if (c.confidence < 60) { say('msg agent', esc('Could you tell me a bit more about what happened? For example: did you make the purchase, did it arrive, or were you charged more than once?')); return; }
+    if (c.code === 'FRAUD') { say('msg agent', esc('I\'m sorry about that. Is the card still with you? I recommend locking it in the app while we look into this.')); await wait(600); }
+    const d = create({...J, statement:text, merchant:$('merchant').value.trim().toUpperCase(), amount:parseFloat($('amount').value) || null, card:$('card').value, last4:$('last4').value.replace(/\D/g,'').slice(-4), present:$('present').checked, txnAgo:$('txnAgo').value === '' ? null : +$('txnAgo').value, stmtAgo:$('stmtAgo').value === '' ? null : +$('stmtAgo').value, recAgo:0, channel:'Agentforce', lost:$('lost').checked, learnedAgo:$('learned').value === '' ? null : +$('learned').value});
+    action('Open Card Dispute', [['Dispute number', d.name], ['Reason', d.reason.label], ['Regulation', d.regulation], ['Next deadline', d.dls[0] ? `${d.dls[0].label}, ${fmt(d.dls[0].date)}` : '']]);
+    await wait(500);
+    say('msg agent', esc(openMsg(d)));
+    select(d);
+  } finally { busy = false; $('send').disabled = false; }
+}
+function openMsg(d) {
+  let m = `Your dispute ${d.name} is open. ` + (d.card === 'Credit' ? `We will confirm it in writing by ${fmt(d.ackBy)} and resolve it by ${fmt(d.resolveBy)}.` : `We will update you by ${fmt(d.pcBy)}. If we need more time to investigate, we will tell you then.`);
+  if (d.missing.length) m += ` To help us investigate, please send: ${d.missing.join('; ')}.`;
+  return m;
+}
+function statusMsg(d) {
+  const due = d.resolveBy ? ` We expect to finish by ${fmt(d.resolveBy)}.` : '';
+  return ({'Evidence Needed':`Your dispute ${d.name} is waiting on information from you: ${d.missing.join('; ')}.${due}`, 'Provisional Credit Issued':`We have provisionally credited your account for dispute ${d.name} while we finish investigating.${due}`, 'Filed with Network':`Dispute ${d.name} has been sent to the card network.${due}`, 'Resolved - Customer Favor':`Dispute ${d.name} was resolved in your favor.`, 'Resolved - Merchant Favor':`Dispute ${d.name} has been resolved and the charge stands. You will receive a written explanation.`, 'Withdrawn':`Dispute ${d.name} was withdrawn.`})[d.status] || `We are investigating dispute ${d.name}.${due}`;
+}
+
+function select(d) { selected = d; renderRecord(); renderQueue(); }
+function leftText(x) { return x.state === 'overdue' ? 'Overdue' : x.left === 0 ? 'Due today' : `${x.left} business day${x.left === 1 ? '' : 's'}`; }
+function renderRecord() {
+  const d = selected;
+  $('record').innerHTML = `
+    <div class="rec-head"><span class="rec-no">${esc(d.name)}</span><span class="pill">${esc(d.status)}</span></div>
+    <p class="note">${esc(d.customer)} · ${esc(d.card)} card ending ${esc(d.last4 || '----')} · ${esc(d.merchant || 'merchant not given')} · ${esc(money(d.amount))}</p>
+    <div class="facts">
+      <div><span>Reason</span><b>${esc(d.reason.label)}</b><span>Confidence ${d.reason.confidence}%</span></div>
+      <div><span>Regulation</span><b>${esc(d.regulation)}</b><span>${d.timely ? 'Notice within 60 days' : 'Late: over 60 days after statement'}</span></div>
+      <div><span>Investigation risk</span><b>${esc(d.level)} · ${d.risk}/100</b><span>Guides review only</span></div>
+    </div>
+    <h2>Deadlines</h2>
+    <div class="board">${d.dls.length ? d.dls.map(x => `<div class="dl ${x.state}"><div class="num">${x.state === 'overdue' ? '!' : x.left}<small>${x.state === 'overdue' ? 'overdue' : 'business days'}</small></div><div>${esc(x.label)}</div><div class="when">${esc(fmt(x.date))}</div></div>`).join('') : '<p class="note">No open deadlines. The dispute is closed.</p>'}</div>
+    <div class="risk"><b>Risk</b><div class="meter ${esc(d.level)}"><i style="width:${d.risk}%"></i></div><span>${d.risk}</span></div>
+    ${d.signals.length ? `<ul>${d.signals.map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : '<p class="note">No risk signals.</p>'}
+    ${d.liab.rule ? `<h2 style="margin-top:16px">Customer liability</h2><div class="liab"><b class="big">${d.liab.max == null ? 'Needs review' : esc(money(d.liab.max))}</b> <span class="note">maximum</span><p>${esc(d.liab.rule)}</p>${d.liab.notes.length ? `<ul>${d.liab.notes.map(n => `<li class="note">${esc(n)}</li>`).join('')}</ul>` : ''}</div>` : ''}
+    <h2 style="margin-top:16px">Evidence (${d.reason.evidence.length - d.missing.length} of ${d.reason.evidence.length})</h2>
+    <div class="ev">${d.reason.evidence.map((e,i) => `<label class="check"><input type="checkbox" data-ev="${i}" ${d.have.has(e) ? 'checked' : ''}> ${esc(e)}</label>`).join('')}</div>
+    <div class="row"><label>Status<select id="status">${STATUSES.map(s => `<option ${s === d.status ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></label>
+      ${d.card === 'Credit' ? `<label class="check"><input type="checkbox" id="ack" ${d.ack ? 'checked' : ''}> Acknowledgment sent</label>` : ''}</div>
+    <h2 style="margin-top:18px">Customer letters</h2>
+    ${suggested(d).length ? `<p class="note">Due now: ${esc(suggested(d).join(', '))}</p>` : ''}
+    <div class="row" style="margin-top:6px;justify-content:flex-start"><label>Letter<select id="ltype">${LETTERS.map(t => `<option ${t === suggested(d)[0] ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label><button class="ghost" id="draft" type="button" style="align-self:end">Draft letter</button></div>
+    ${d.letters.map((l,i) => `<div class="letter"><div class="rec-head"><b>${esc(l.name)} · ${esc(l.type)}</b><span class="pill ${l.status === 'Sent' ? 'ok' : ''}">${l.status === 'Sent' ? 'Sent ' + esc(fmt(l.sentOn)) : 'Draft'}</span></div>${l.status === 'Sent' ? `<pre>${esc(l.body)}</pre>` : `${l.error ? `<p class="err">${esc(l.error)}</p>` : ''}<textarea data-letter="${i}" rows="12" aria-label="Letter text">${esc(l.body)}</textarea><div class="row" style="margin-top:6px;justify-content:flex-start"><button class="ghost" type="button" data-save="${i}">Save</button><button class="primary" type="button" data-send="${i}">Mark sent</button></div>`}</div>`).join('')}
+    <div class="row"><h2 style="margin:0">Draft case notes</h2><button class="ghost" id="copy" type="button">Copy notes</button></div>
+    <pre id="notes">${esc(d.notes)}</pre>`;
+}
+$('record').addEventListener('change', e => {
+  const d = selected;
+  if (e.target.tagName === 'TEXTAREA' || e.target.id === 'ltype') return;
+  if (e.target.dataset.ev != null) { const item = d.reason.evidence[+e.target.dataset.ev]; e.target.checked ? d.have.add(item) : d.have.delete(item); }
+  if (e.target.id === 'status') d.status = e.target.value;
+  if (e.target.id === 'ack') d.ack = e.target.checked;
+  analyze(d, false); renderRecord(); renderQueue();
+});
+$('record').addEventListener('click', async e => {
+  const d = selected;
+  if (e.target.id === 'draft') { const type = $('ltype').value; d.letters.unshift({name:'LTR-' + String(++lseq).padStart(6,'0'), type, status:'Draft', body:buildLetter(d, type)}); renderRecord(); return; }
+  const si = e.target.dataset.save ?? e.target.dataset.send;
+  if (si != null) {
+    const l = d.letters[+si], ta = document.querySelector(`textarea[data-letter="${si}"]`); l.body = ta.value; l.error = '';
+    if (e.target.dataset.send != null) {
+      if (l.body.includes(PH)) { l.error = 'Complete and remove the [Investigator: ...] lines before marking the letter sent.'; renderRecord(); return; }
+      l.status = 'Sent'; l.sentOn = TODAY;
+      if (l.type === LETTERS[0]) d.ack = true; if (l.type === LETTERS[1]) d.pcNoticeSent = true; if (l.type === LETTERS[3] || l.type === LETTERS[4]) d.resultsSent = true;
+      analyze(d, false); renderQueue();
+    }
+    renderRecord(); return;
+  }
+  if (e.target.id !== 'copy') return;
+  try { await navigator.clipboard.writeText(selected.notes); e.target.textContent = 'Copied'; } catch { e.target.textContent = 'Select the notes to copy'; }
+  setTimeout(() => { if (e.target.isConnected) e.target.textContent = 'Copy notes'; }, 1800);
+});
+
+const VIEWS = [['all','Open'],['overdue','Overdue'],['soon','Due in 3 business days'],['high','High risk'],['evidence','Waiting on evidence']];
+const inView0 = (d,v) => { const n = d.dls[0]; return v === 'all' || (v === 'overdue' && n?.state === 'overdue') || (v === 'soon' && n && n.state !== 'ok') || (v === 'high' && d.level === 'High') || (v === 'evidence' && d.status === 'Evidence Needed'); };
+const inView = (d,v) => inView0(d,v);
+function renderQueue() {
+  renderAlerts();
+  const open = DISPUTES.filter(d => !CLOSED.includes(d.status) || d.dls.length).sort((a,b) => (a.dls[0]?.date ?? Infinity) - (b.dls[0]?.date ?? Infinity));
+  $('views').innerHTML = VIEWS.map(([v,l]) => `<button type="button" class="chip" data-v="${v}" aria-pressed="${v === view}">${esc(l)} · ${open.filter(d => inView(d,v)).length}</button>`).join('');
+  const rows = open.filter(d => inView(d,view));
+  $('queue').innerHTML = rows.length ? rows.map(d => { const n = d.dls[0]; return `<tr data-name="${esc(d.name)}" class="${d === selected ? 'sel' : ''}"><td><b>${esc(d.name)}</b></td><td>${esc(d.customer)}</td><td>${esc(d.reason.label)}</td><td class="n">${esc(money(d.amount))}</td><td>${esc(d.status)}</td><td>${n ? esc(n.label) + '<br><span class="note">' + esc(fmt(n.date)) + '</span>' : ''}</td><td><span class="left ${n ? n.state : ''}">${n ? esc(leftText(n)) : ''}</span></td><td>${esc(d.level)}</td></tr>`; }).join('') : '<tr><td colspan="8" class="note">No disputes in this view.</td></tr>';
+}
+function renderAlerts() {
+  const due = DISPUTES.filter(d => d.dls[0]).map(d => ({d, n:d.dls[0]})).filter(x => x.n.state === 'overdue' || x.n.left <= 2).sort((a,b) => a.n.date - b.n.date);
+  $('alerts').innerHTML = `<h3>Alerts the 7am job sends next (${due.length})</h3>` + (due.length ? `<ul>${due.map(({d,n}) => `<li><b>${esc(d.name)}: ${n.state === 'overdue' ? 'OVERDUE' : n.left === 0 ? 'Due today' : 'Due in ' + n.left + ' business day' + (n.left === 1 ? '' : 's')}, ${esc(n.label)}</b><br><span class="note">To: dispute owner${n.state === 'overdue' ? ' and their manager' : ''} · ${esc(d.customer)} · ${esc(money(d.amount))}</span></li>`).join('')}</ul>` : '<p class="note">Nothing due in the next 2 business days.</p>');
+}
+$('views').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { view = b.dataset.v; renderQueue(); } });
+$('queue').addEventListener('click', e => { const tr = e.target.closest('tr[data-name]'); if (tr) { select(DISPUTES.find(d => d.name === tr.dataset.name)); $('record').scrollIntoView({behavior:'smooth', block:'start'}); } });
+$('today').textContent = 'Today: ' + fmt(TODAY);
+renderRecord(); renderQueue();
+}
+</script>
+</body>
+</html>

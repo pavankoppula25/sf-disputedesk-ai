@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Loss_Learned_Date__c</fullName>
+    <description>Date the customer learned the card was lost or stolen.</description>
+    <externalId>false</externalId>
+    <label>Learned of Loss</label>
+    <required>false</required>
+    <type>Date</type>
+</CustomField>

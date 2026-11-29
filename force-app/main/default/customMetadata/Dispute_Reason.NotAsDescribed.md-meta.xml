@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Not as described or defective</label>
+    <protected>false</protected>
+    <values>
+        <field>Code__c</field>
+        <value xsi:type="xsd:string">NOT_AS_DESCRIBED</value>
+    </values>
+    <values>
+        <field>Pattern__c</field>
+        <value xsi:type="xsd:string">\b(broken|damaged|defective|counterfeit|fake|wrong (item|size|colou?r|product|model)|not as (described|advertised|pictured)|different (from|than) (what|the)|poor quality|does ?n[o']?t work|stopped working|missing parts)\b</value>
+    </values>
+    <values>
+        <field>Weight__c</field>
+        <value xsi:type="xsd:double">10</value>
+    </values>
+    <values>
+        <field>Required_Evidence__c</field>
+        <value xsi:type="xsd:string">Description of what was wrong; Photos or other proof of the problem; Proof of return or a return attempt; Proof the customer contacted the merchant</value>
+    </values>
+    <values>
+        <field>Network_Filing_Days__c</field>
+        <value xsi:type="xsd:double">120</value>
+    </values>
+    <values>
+        <field>Debit_Only__c</field>
+        <value xsi:type="xsd:boolean">false</value>
+    </values>
+    <values>
+        <field>Active__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Description__c</field>
+        <value xsi:type="xsd:string">What arrived was damaged, defective, counterfeit or different from what was sold.</value>
+    </values>
+</CustomMetadata>

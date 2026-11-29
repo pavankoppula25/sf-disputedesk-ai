@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Refund or credit not processed</label>
+    <protected>false</protected>
+    <values>
+        <field>Code__c</field>
+        <value xsi:type="xsd:string">CREDIT_NOT_PROCESSED</value>
+    </values>
+    <values>
+        <field>Pattern__c</field>
+        <value xsi:type="xsd:string">(\bno|never (got|received)( my| a| the)?|have ?n[o']?t (received|gotten|got)( my| a| the)?|did ?n[o']?t (receive|get)( my| a| the)?|still waiting (for|on)( my| a| the)?)\s+(\w+\s+)?(refund|credit)\b(?! card)</value>
+    </values>
+    <values>
+        <field>Pattern_2__c</field>
+        <value xsi:type="xsd:string">\b(refund|credit)\b(?! card)\s+(\w+\s+){0,3}(never|not|has ?n[o']?t|is ?n[o']?t|was ?n[o']?t|still|pending)\b|\bpromised (me )?(a |the )?(refund|credit)\b|\b(returned|sent (it )?back)\b.{0,80}\b(refund|credit|money back)\b</value>
+    </values>
+    <values>
+        <field>Weight__c</field>
+        <value xsi:type="xsd:double">14</value>
+    </values>
+    <values>
+        <field>Required_Evidence__c</field>
+        <value xsi:type="xsd:string">Proof of return (tracking or return receipt); Refund or credit promise from the merchant; Date the item was returned or the service was cancelled</value>
+    </values>
+    <values>
+        <field>Network_Filing_Days__c</field>
+        <value xsi:type="xsd:double">120</value>
+    </values>
+    <values>
+        <field>Debit_Only__c</field>
+        <value xsi:type="xsd:boolean">false</value>
+    </values>
+    <values>
+        <field>Active__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Description__c</field>
+        <value xsi:type="xsd:string">The merchant promised a refund or the customer returned the item, but no credit posted.</value>
+    </values>
+</CustomMetadata>

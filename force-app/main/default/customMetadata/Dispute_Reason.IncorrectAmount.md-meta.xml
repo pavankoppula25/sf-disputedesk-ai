@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Incorrect amount</label>
+    <protected>false</protected>
+    <values>
+        <field>Code__c</field>
+        <value xsi:type="xsd:string">INCORRECT_AMOUNT</value>
+    </values>
+    <values>
+        <field>Pattern__c</field>
+        <value xsi:type="xsd:string">\b((wrong|incorrect|different|higher) (amount|price|total)|over ?charged|charged (me )?(more|extra|too much)|tip (was )?(changed|added|altered|increased)|amount (was|is) (wrong|incorrect|higher|different))\b</value>
+    </values>
+    <values>
+        <field>Weight__c</field>
+        <value xsi:type="xsd:double">10</value>
+    </values>
+    <values>
+        <field>Required_Evidence__c</field>
+        <value xsi:type="xsd:string">Receipt showing the agreed amount; Amount posted to the statement</value>
+    </values>
+    <values>
+        <field>Network_Filing_Days__c</field>
+        <value xsi:type="xsd:double">120</value>
+    </values>
+    <values>
+        <field>Debit_Only__c</field>
+        <value xsi:type="xsd:boolean">false</value>
+    </values>
+    <values>
+        <field>Active__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Description__c</field>
+        <value xsi:type="xsd:string">The customer was charged a different amount than they agreed to.</value>
+    </values>
+</CustomMetadata>

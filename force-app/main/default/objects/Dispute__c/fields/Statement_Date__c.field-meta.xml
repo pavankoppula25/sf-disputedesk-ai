@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Statement_Date__c</fullName>
+    <description>Date of the first statement that showed the transaction. Used to check the 60-day notice window.</description>
+    <externalId>false</externalId>
+    <label>Statement Date</label>
+    <required>false</required>
+    <type>Date</type>
+</CustomField>

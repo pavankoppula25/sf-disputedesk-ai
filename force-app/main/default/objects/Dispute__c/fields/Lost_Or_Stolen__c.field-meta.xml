@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Lost_Or_Stolen__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>The customer's card was lost or stolen (not just the number compromised). Enables the Reg E $50 and $500 liability tiers.</description>
+    <label>Card Lost or Stolen</label>
+    <type>Checkbox</type>
+</CustomField>

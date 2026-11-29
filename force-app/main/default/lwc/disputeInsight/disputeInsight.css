@@ -1,0 +1,16 @@
+.box { height: 100%; }
+.big { font-size: 1.125rem; font-weight: 700; margin: 0.25rem 0; }
+.deadline { padding: 0.25rem 0; }
+.badge { display: inline-block; min-width: 7.5rem; text-align: center; padding: 0.125rem 0.5rem; border-radius: 0.25rem; font-weight: 700; color: #fff; }
+.badge-overdue { background: #b91c1c; }
+.badge-soon { background: #a16207; }
+.badge-ok { background: #15803d; }
+.risk { display: inline-block; padding: 0 0.5rem; border-radius: 0.25rem; color: #fff; }
+.risk-High { background: #b91c1c; }
+.risk-Medium { background: #a16207; }
+.risk-Low { background: #15803d; }
+.late { color: #b91c1c; font-weight: 700; }
+.notes { white-space: pre-wrap; word-break: break-word; font-family: monospace; font-size: 0.8125rem; background: #f8fafc; }
+.letter textarea { min-height: 16rem; font-family: monospace; font-size: 0.8125rem; }
+.sent { color: #15803d; font-weight: 700; }
+.draft { color: #a16207; font-weight: 700; }

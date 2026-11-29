@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Network_Deadline__c</fullName>
+    <description>Typical card network chargeback filing deadline. Confirm against current network rules.</description>
+    <externalId>false</externalId>
+    <label>Network Filing By</label>
+    <required>false</required>
+    <type>Date</type>
+</CustomField>

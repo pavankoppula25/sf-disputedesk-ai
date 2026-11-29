@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Billing_Cycle_Close_Day__c</fullName>
+    <description>Day of the month the credit card billing cycle closes (1-28). Used for the Reg Z two-cycle deadline.</description>
+    <externalId>false</externalId>
+    <label>Billing Cycle Close Day</label>
+    <precision>2</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <unique>false</unique>
+    <type>Number</type>
+</CustomField>

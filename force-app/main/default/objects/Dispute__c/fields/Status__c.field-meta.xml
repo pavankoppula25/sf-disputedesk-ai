@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Status__c</fullName>
+    <description>Where the dispute is in the process.</description>
+    <label>Status</label>
+    <required>false</required>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value><fullName>New</fullName><default>true</default><label>New</label></value>
+            <value><fullName>Evidence Needed</fullName><default>false</default><label>Evidence Needed</label></value>
+            <value><fullName>Under Investigation</fullName><default>false</default><label>Under Investigation</label></value>
+            <value><fullName>Provisional Credit Issued</fullName><default>false</default><label>Provisional Credit Issued</label></value>
+            <value><fullName>Filed with Network</fullName><default>false</default><label>Filed with Network</label></value>
+            <value><fullName>Resolved - Customer Favor</fullName><default>false</default><label>Resolved - Customer Favor</label></value>
+            <value><fullName>Resolved - Merchant Favor</fullName><default>false</default><label>Resolved - Merchant Favor</label></value>
+            <value><fullName>Withdrawn</fullName><default>false</default><label>Withdrawn</label></value>
+        </valueSetDefinition>
+    </valueSet>
+    <type>Picklist</type>
+</CustomField>

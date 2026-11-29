@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>New_Account__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Transaction happened within 30 days of the account's first deposit. Reg E allows 20 business days and 90 days.</description>
+    <label>New Account</label>
+    <type>Checkbox</type>
+</CustomField>

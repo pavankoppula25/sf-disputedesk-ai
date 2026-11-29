@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Extenuating_Circumstances__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Notice was delayed by extenuating circumstances (for example a hospital stay). Reg E requires the time limits to be extended to a reasonable period.</description>
+    <label>Extenuating Circumstances</label>
+    <type>Checkbox</type>
+</CustomField>

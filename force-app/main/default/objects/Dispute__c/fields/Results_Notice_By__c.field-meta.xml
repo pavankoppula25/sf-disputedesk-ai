@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Results_Notice_By__c</fullName>
+    <description>Send the results letter by this date (Reg E: 3 business days after the investigation; Reg Z: by the resolution deadline).</description>
+    <externalId>false</externalId>
+    <label>Results Letter By</label>
+    <required>false</required>
+    <type>Date</type>
+</CustomField>

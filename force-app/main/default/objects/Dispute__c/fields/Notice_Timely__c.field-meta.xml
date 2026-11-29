@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Notice_Timely__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Notice was received within 60 days of the statement date.</description>
+    <label>Notice Within 60 Days</label>
+    <type>Checkbox</type>
+</CustomField>
