@@ -23,7 +23,7 @@ It's built entirely in **Apex and Lightning Web Components**, with no managed pa
 
 ## Live demo
 
-**[Try the interactive demo →](https://pavankoppula25.github.io/sf-disputedesk-ai/demo/)** Type a customer complaint and watch the agent classify it, open the dispute, calculate the Regulation E or Z deadlines and the customer's liability, and draft the letters. The demo runs the same rules as the Apex code in your browser, with sample data.
+**[Try the interactive demo →](https://pavankoppula25.github.io/sf-disputedesk-ai/docs/demo/)** Type a customer complaint and watch the agent classify it, open the dispute, calculate the Regulation E or Z deadlines and the customer's liability, and draft the letters. The demo runs the same rules as the Apex code in your browser, with sample data.
 
 ## Why
 
